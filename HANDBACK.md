@@ -1,12 +1,13 @@
 # Hand-back
 
-The skin, new parts and pages go back into SuprForge. Written 28 Dec 2026, 2:30 PM IST. Fill this in when it is ready, with date and time, such as 28 Dec 2026, 1:20 PM IST.
+The skin, new parts and pages go back into SuprForge. Written 28 Dec 2026, 3:16 PM IST. Fill this in when it is ready, with date and time, such as 28 Dec 2026, 1:20 PM IST.
 
 - Skin name and file (`theme-engine/definitions/….ts`):
 - Finished on:
 - [ ] `pnpm check` passes
 - [ ] `pnpm build` passes
-- [ ] Looked at every page and at Components and Compositions, in light, in dark, and at phone width
+- [ ] Every point of "The theme is finished when" in AGENTS.md holds
+- [ ] The design's rules stand at the top of the theme file
 
 ## Fonts or pictures the skin needs
 

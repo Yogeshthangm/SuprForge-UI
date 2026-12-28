@@ -1,5 +1,6 @@
 /**
- * MY SKIN: the only file you need to change for a new design. It is plain on purpose: grey, flat, square-ish.
+ * MY SKIN: the only file you need to change for a new design. It is an empty starter, not a design: grey, flat, square-ish.
+ * The theme made here gives the entire dashboard its look. Put the design's rules in this comment when you make one.
  *
  * 1. Change the colours in LIGHT and DARK.
  * 2. Change fonts, sizes, corners, shadows and motion in `shape`.
@@ -237,7 +238,7 @@ const look: Record<string, Value> = {
 
 // ── 4. The frame: top bar, menu, page area ──────────────────────────────────────────────────────────────────────────
 const frame = (c: Palette): Record<string, Value> => ({
-  // the selected menu entry and the round section icon
+  // the round section icon; the selected menu entry reads sf-cta-bg-hover and sf-cta-shadow-hover above
   "gg-bg": "var(--sf-cta-bg)",
   "gg-bg-strong": "var(--sf-cta-bg-hover)",
   "gg-shadow": "var(--sf-cta-shadow)",
