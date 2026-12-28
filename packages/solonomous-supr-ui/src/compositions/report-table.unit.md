@@ -17,4 +17,4 @@ A table on a card for rows read page by page, with its loading, empty and error 
 
 ## Changelog
 
-- 1.0.0 (2026-12-28)
+- 1.0.1 (2026-12-28)

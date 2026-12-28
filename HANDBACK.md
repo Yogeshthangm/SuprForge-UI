@@ -1,6 +1,6 @@
 # Hand-back
 
-The skin goes back into SuprForge as one file. Written 28 Dec 2026, 2:05 PM IST. Fill this in when it is ready, with date and time, such as 28 Dec 2026, 1:20 PM IST.
+The skin, new parts and pages go back into SuprForge. Written 28 Dec 2026, 2:30 PM IST. Fill this in when it is ready, with date and time, such as 28 Dec 2026, 1:20 PM IST.
 
 - Skin name and file (`theme-engine/definitions/….ts`):
 - Finished on:
@@ -15,6 +15,10 @@ Name, where it comes from, licence:
 ## Tokens that were missing
 
 Part, state, what it should look like:
+
+## New parts (`src/components`)
+
+Name, what it does, optional tokens it reads:
 
 ## Changes to pages
 

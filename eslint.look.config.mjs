@@ -5,7 +5,7 @@ import { builtinRules } from "eslint/use-at-your-own-risk"
 
 const APPS = "src"
 const WHERE =
-  'Take the look from the skin (AGENTS.md, "One look, from the skin"): '
+  'Take the look from the skin (AGENTS.md, "Rules"): '
 
 /** esquery ends a pattern at a slash, so `\x2F` stands for one. A written colour: hex (not `#0000`, nothing), rgb(), hsl(), oklch() … */
 const COLOUR = String.raw`(^|[\s_,(\[:'"])#(?!0{4}\b|0{8}\b)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[\d.]`
@@ -54,6 +54,28 @@ const OVERRIDES = [
   },
 ]
 
+const refuse = (selector, message) => ({ selector, message: "Build it so that it fits SuprForge (AGENTS.md): " + message })
+const FITS = [
+  refuse(
+    'JSXOpeningElement[name.name=/^(button|input|select|option|textarea|table|dialog)$/]',
+    "no raw control. Use the kit's Button, Input, Select, Textarea, Table or DataTable, Dialog."
+  ),
+  refuse(
+    String.raw`ImportDeclaration[source.value=/^(@radix-ui|radix-ui|@base-ui|@mui|@chakra-ui|@mantine|@headlessui|@emotion|@heroui|antd|styled-components|react-bootstrap|hono)(\x2F|$)|solonomous-supr-ui\x2Fsrc|components\x2Fui(\x2F|$)/]`,
+    "only the shared kit, by its package name: @solonomous/solonomous-supr-ui/components/…"
+  ),
+  ...text(String.raw`(^|[\s:])dark:`, "light and dark are the skin's work. Use a token, which knows both."),
+]
+/** A part in src/components moves into the shared kit as it is, so it knows nothing about this app. */
+const NEW_PARTS = `${APPS}/components/**/*.{ts,tsx}`
+const MOVES = [
+  refuse(
+    String.raw`ImportDeclaration[source.value=/^(@\x2F|next(\x2F|$)|\.\.\x2F\.\.)/]`,
+    "a part in src/components takes data, links and texts as props: no import from this app or from next."
+  ),
+  refuse("ExportDefaultDeclaration", "a part is a named export, as in the kit."),
+]
+
 const NOT_PAGES = [
   "**/*.test.{ts,tsx}",
   // server code draws no page (it flattens pictures, and keeps verbatim source copies)
@@ -78,6 +100,14 @@ export const lookBlocks = [
     ...COLOURS,
     ...FILLS,
     ...OVERRIDES,
+    ...FITS,
+  ]),
+  block([NEW_PARTS], ["**/*.test.{ts,tsx}"], [
+    ...COLOURS,
+    ...FILLS,
+    ...OVERRIDES,
+    ...FITS,
+    ...MOVES,
   ]),
 ]
 

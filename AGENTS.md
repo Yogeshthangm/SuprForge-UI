@@ -1,13 +1,24 @@
 # SuprForge-UI: how to work here
 
-Written 28 Dec 2026, 2:05 PM IST. These rules hold for every person and every AI agent that works in this repository.
+Written 28 Dec 2026, 2:30 PM IST. These rules hold for every person and every AI agent that works in this repository.
+
+## The one principle
+
+**Whatever is made here goes into SuprForge as it is. Nobody writes it again there.** SuprForge has the same components, with
+the same names, the same props and the same tokens. So use those names, and nothing beside them:
+
+- a new look is a **skin** (one file of values),
+- a new screen is a **page** made of kit parts,
+- a part the kit does not have is a **new part**, written the way the kit writes its own ("Make a new part", below).
+
+If a change would work only in this repository, it is the wrong change.
 
 ## The job
 
 SuprForge-UI is the SuprForge dashboard with every shared component and example data. There is no server and no real data.
 **The job is to make a new skin.** The skin then goes back into SuprForge, alone, and must work there without a change.
 
-So nearly all work happens in **one file**:
+Nearly all work happens in **one file**:
 
     packages/solonomous-supr-ui/theme-engine/definitions/my-skin.ts
 
@@ -60,6 +71,77 @@ One value changed in the skin therefore shows in every part, on every page. That
 **Reuse first.** Before you write any part: look in the kit (the Components page shows all of it), then for a popular open
 source tool with an MIT, Apache, BSD or ISC licence that is not a second component library, and write your own only when
 neither has it. Say in HANDBACK.md what you looked for.
+
+## Use the kit's names
+
+The names below are the real ones. The types in `packages/solonomous-supr-ui/src` are the truth for every other part, and the
+Components page shows each one. Never guess a prop: open the file, or its `.unit.md`.
+
+| You need | Use | Its options |
+| --- | --- | --- |
+| A button | `Button`, `IconButton` | `variant`, `size`, `tone` |
+| A status or count | `Badge` | `tone`, `variant`: soft, solid, outline, cta, dashed |
+| A notice | `Alert` | `tone`: neutral, info, success, warning, danger |
+| A box | `Card` with `CardHeader`, `CardTitle`, `CardContent` | `variant`: surface, row, dashed, inset, outlined; `padding`: none, sm, md, lg |
+| Tabs or a choice | `Tabs`, `ToggleGroup` | `variant`: line, pill, chip |
+| A field | `Input`, `Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `DatePicker` | `size`, `variant` |
+| A whole form | `useSuprForm` (`compositions/form`), with a Zod schema | TanStack Form is inside |
+| A table | `Table` for a simple one, `DataTable` for sorting, filters and pages | TanStack Table is inside |
+| A pop-up | `Dialog`, `Sheet`, `Popover`, `DropdownMenu` | |
+| A page's head | `PageHeader` | title, description, actions |
+
+| You draw something yourself | Classes |
+| --- | --- |
+| Page, card, quiet tile, pop-up | `bg-bg`, `bg-surface`, `bg-surface-2`, `bg-overlay` |
+| Text, quiet text | `text-fg`, `text-fg-muted` |
+| Lines | `border-border`, `border-border-subtle`, `border-border-strong` |
+| A filled area | `bg-fill text-on-fill` |
+| A meaning | `bg-success-soft text-success-text`, and the same for `warning`, `danger`, `info` |
+| Corners, shadows | `rounded-control`, `rounded-surface`, `rounded-card`, `shadow-1` to `shadow-3` |
+| Keyboard focus | `focus-visible:ring-2 focus-visible:ring-ring` |
+| Glass | nothing: the skin decides |
+
+Right:
+
+```tsx
+<Card padding="md">
+  <p className="text-fg-muted text-sm">Waiting for review</p>
+  <Button onClick={approve}>Approve</Button>
+</Card>
+```
+
+Wrong, and refused by `pnpm check`:
+
+```tsx
+<div className="rounded-xl bg-[#0f766e]/20 p-4 backdrop-blur-xl">
+  <p className="text-gray-400 dark:text-gray-200">Waiting for review</p>
+  <button style={{ background: "teal" }}>Approve</button>
+</div>
+```
+
+## Make a new part
+
+Only when the kit has nothing for it. A small difference to a kit part is an option on that part: ask for it in HANDBACK.md.
+
+1. **Look first:** the Components and Compositions pages, then open source ("Reuse first"). Write down what you looked for.
+2. **One file:** `src/components/<name>.tsx`, lower case with dashes. A named export, `ProgressRing` in `progress-ring.tsx`.
+3. **Built from kit parts,** imported by package name. What you draw yourself uses only the classes above.
+4. **It knows nothing about this app:** no import from `@/…` or `next/…`, no data loading. Texts, links and data are props.
+5. **Props as the kit names them:** `variant`, `tone`, `size`, `className` (for layout only), `label` for the name a screen
+   reader says, `onClick` and `onValueChange` for events. Export the props type: `ProgressRingProps`.
+6. **No value of its own.** If no class fits, name an optional token with a fallback, `bg-[var(--sf-ring-bg,var(--sf-surface-2))]`,
+   and list the token in HANDBACK.md.
+7. **Works for everybody:** by keyboard, with a visible focus, in light and dark, at phone width, in every skin of the switch.
+8. **A record beside it,** `<name>.unit.md`, with `## What`, `## Capabilities`, `## Use it when / do not use it when` and
+   `## Limitations`. Any `.unit.md` in the kit is an example.
+
+`packages/solonomous-supr-ui/src/components/progress-ring.tsx` is a good short example. In SuprForge the file moves into the
+kit as it is; the tests are added there.
+
+## Make a new page
+
+`src/app/(dashboard)/<name>/page.tsx` holds only the route and returns a module from `src/modules/<name>-page.tsx`. The module puts
+kit parts together. Example data goes in `src/data`, the menu entry in `src/shell/nav.ts`.
 
 ## Make the skin, step by step
 
@@ -128,10 +210,10 @@ Take a short name in lower case with dashes, for example `ocean`.
 4. `src/shell/skins.ts`: `{ id: "ocean", label: "Ocean" }`, and `DEFAULT_SKIN`.
 5. `pnpm build:themes`. After a rename, delete the old `compiled/my-skin.css`.
 
-## Small page changes
+## What goes back
 
-Allowed: example data (`src/data`), what a page shows (`src/modules`), layout. Pages stay made of kit parts, and
-`pnpm check:look` must pass. List each change in HANDBACK.md, because pages do not go back with the skin by themselves.
+The skin, new parts in `src/components`, and pages in `src`. List each in HANDBACK.md. Changes to the kit, to settings or to
+scripts do not go back.
 
 ## Updates from SuprForge
 
@@ -151,7 +233,7 @@ it should look like. We add the token to the kit, for every skin.
 | --- | --- |
 | `pnpm check` | everything below, in one go |
 | `pnpm check:kit` | a changed shared component |
-| `pnpm check:look` | a colour or style written in a page, a restyled kit part, a raw control |
+| `pnpm check:look` | a written colour or style, a restyled kit part, a raw control, another component library, a new part tied to this app |
 | `pnpm check:themes` | a missing token, text that is hard to read, CSS that was not rebuilt |
 | `pnpm typecheck` | type errors |
 | `pnpm build` | that the real app builds |
@@ -163,6 +245,7 @@ it should look like. We add the token to the kit, for every skin.
 | `packages/solonomous-supr-ui/theme-engine/definitions/my-skin.ts` | **the skin** |
 | `packages/solonomous-supr-ui/src/components`, `compositions` | shared parts. Each has a `.unit.md`: what it is for and what it can do |
 | `packages/solonomous-supr-ui/theme-engine` | turns a skin into CSS. Not changed here |
+| `src/components` | new parts, made here. The folder starts empty |
 | `src/shell` | top bar, menu, skin switch |
 | `src/modules`, `src/data` | the example pages and their data |
 | `src/gallery` | the examples on the Components and Compositions pages |

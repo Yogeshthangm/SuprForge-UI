@@ -13,8 +13,8 @@ A dialog that asks why before it runs one action.
 
 ## Limitations
 
-- The reason is required, up to 400 characters.
+- One reason and at most one box to tick. A form checked by a schema is a Form in a Dialog.
 
 ## Changelog
 
-- 1.0.0 (2026-12-28)
+- 1.1.0 (2026-12-28)

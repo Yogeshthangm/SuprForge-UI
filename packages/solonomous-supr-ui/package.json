@@ -1,6 +1,6 @@
 {
   "name": "@solonomous/solonomous-supr-ui",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
   "description": "The shared SuprForge components on Base UI and Tailwind CSS v4, and the engine that builds their skins.",
   "type": "module",
@@ -21,6 +21,7 @@
     "./components/sparkline": "./src/components/sparkline.tsx",
     "./components/*": "./src/components/*.tsx",
     "./compositions": "./src/compositions/index.ts",
+    "./compositions/*.css": "./src/compositions/*.css",
     "./compositions/*": "./src/compositions/*.tsx",
     "./styles/*": "./src/styles/*"
   },

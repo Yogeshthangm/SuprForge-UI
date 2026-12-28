@@ -17,4 +17,4 @@ A button that writes a whole list to a CSV file in the browser.
 
 ## Changelog
 
-- 1.0.0 (2026-12-28)
+- 1.0.1 (2026-12-28)
