@@ -40,6 +40,8 @@ export {
   AreaChart,
   BarChart,
   niceScale,
+  type BarChartProps,
+  type BarChartSeries,
   type ChartProps,
   type ChartSeries,
 } from "./components/charts"

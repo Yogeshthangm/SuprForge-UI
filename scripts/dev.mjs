@@ -1,8 +1,9 @@
 /** `pnpm dev`: the app, and the skins built again each time one is saved. */
 import { spawn, spawnSync } from "node:child_process"
-import { watch } from "node:fs"
+import { existsSync, watch } from "node:fs"
 
-const KIT = "packages/solonomous-supr-ui"
+// the kit lies in this repository, or two folders up when the app is part of the mono repo
+const KIT = ["packages/solonomous-supr-ui", "../../packages/solonomous-supr-ui"].find((dir) => existsSync(dir))
 const build = () =>
   spawnSync(process.execPath, ["theme-engine/build.ts", "--no-equivalence"], {
     cwd: KIT,

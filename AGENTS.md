@@ -1,6 +1,6 @@
 # SuprForge-UI: how to work here
 
-Written 28 Dec 2026, 1:20 PM IST. These rules hold for every person and every AI agent that works in this repository.
+Written 28 Dec 2026, 2:05 PM IST. These rules hold for every person and every AI agent that works in this repository.
 
 ## The job
 
@@ -132,6 +132,12 @@ Take a short name in lower case with dashes, for example `ocean`.
 
 Allowed: example data (`src/data`), what a page shows (`src/modules`), layout. Pages stay made of kit parts, and
 `pnpm check:look` must pass. List each change in HANDBACK.md, because pages do not go back with the skin by themselves.
+
+## Updates from SuprForge
+
+New and corrected shared components arrive in this repository as commits on `main`, by themselves. `git pull` brings them;
+then run `pnpm install`. Commit your work often, so that git can put both together. The branch `from-suprforge` holds the
+copies as they came: do not commit on it. Do not rewrite the history of `main`.
 
 ## When a token is missing
 

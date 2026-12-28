@@ -64,6 +64,11 @@ export interface ChartSeries {
   tone?: ChartTone
 }
 
+/** A series of a `BarChart`: `null` where it has no value, which draws no bar and is not read. */
+export interface BarChartSeries extends Omit<ChartSeries, "data"> {
+  data: (number | null)[]
+}
+
 export interface ChartProps {
   series: ChartSeries[]
   labels: string[]
@@ -87,6 +92,21 @@ export interface ChartProps {
   interactive?: boolean
   /** AreaChart only: point markers, a different shape per series. Default: on up to 24 labels. */
   points?: boolean
+}
+
+export interface BarChartProps extends Omit<ChartProps, "series" | "points"> {
+  series: BarChartSeries[]
+  /**
+   * `grouped` (default): the series' bars stand side by side at each label. `single`: one bar in the middle of each
+   * label, for series that share the labels between them (what was sold, then what is forecast); a label has a value in one
+   * series, the others hold `null` there.
+   */
+  layout?: "grouped" | "single"
+  /**
+   * The most labels written along the x axis (default 12); every bar is still read out by its own label. With `narrow` and
+   * `wide`, `narrow` counts where the chart itself is under 32rem wide, as on a phone.
+   */
+  maxLabels?: number | { narrow: number; wide: number }
 }
 
 /** Line patterns so series differ by more than colour (WCAG 1.4.1); the legend shows the same pattern. */
@@ -137,7 +157,7 @@ function Marker({
 }
 
 function chartName(
-  series: ChartSeries[],
+  series: BarChartSeries[],
   label: string | undefined,
   kind: string
 ) {
@@ -150,7 +170,7 @@ function Legend({
   markers,
   patternId,
 }: {
-  series: ChartSeries[]
+  series: BarChartSeries[]
   kind: "line" | "bar"
   markers: boolean
   patternId: (si: number) => string | null
@@ -225,7 +245,7 @@ function DataTableAlt({
   visible,
   format,
 }: {
-  series: ChartSeries[]
+  series: BarChartSeries[]
   labels: string[]
   caption: string
   visible: boolean
@@ -291,7 +311,7 @@ function DataTableAlt({
                       : undefined
                   }
                 >
-                  {v === undefined ? "" : format(v)}
+                  {v === undefined || v === null ? "" : format(v)}
                 </td>
               )
             })}
@@ -317,7 +337,7 @@ function ChartFrame({
   className,
 }: {
   children: ReactNode
-  series: ChartSeries[]
+  series: BarChartSeries[]
   labels: string[]
   name: string
   kind: "line" | "bar"
@@ -417,6 +437,7 @@ function AxisLabels({
   labels,
   xAt,
   every = 1,
+  everyNarrow = every,
   slot,
 }: {
   height: number
@@ -425,12 +446,15 @@ function AxisLabels({
   labels: string[]
   xAt: (i: number) => number
   every?: number
+  /** In a chart under 32rem wide; a multiple of `every`. */
+  everyNarrow?: number
   slot: number
 }) {
+  const room = (n: number) => `calc((100% - ${GUTTER}px) * ${(slot * n) / W})`
   return (
     <div
       aria-hidden="true"
-      className="text-fg-subtle pointer-events-none absolute inset-0 text-[10px] leading-none tabular-nums"
+      className="text-fg-subtle @container pointer-events-none absolute inset-0 text-[10px] leading-none tabular-nums"
     >
       {ticks.map((t) => (
         <span
@@ -447,12 +471,18 @@ function AxisLabels({
           <span
             key={`${l}-${i}`}
             data-slot="chart-x-label"
-            className="absolute -translate-x-1/2 truncate text-center"
-            style={{
-              left: leftAt(xAt(i) / W),
-              top: height - 14,
-              maxWidth: `calc((100% - ${GUTTER}px) * ${(slot * every) / W})`,
-            }}
+            className={cn(
+              "absolute max-w-(--chart-label-w) -translate-x-1/2 truncate text-center @max-lg:max-w-(--chart-label-narrow-w)",
+              i % everyNarrow !== 0 && "@max-lg:hidden"
+            )}
+            style={
+              {
+                left: leftAt(xAt(i) / W),
+                top: height - 14,
+                "--chart-label-w": room(every),
+                "--chart-label-narrow-w": room(everyNarrow),
+              } as CSSProperties
+            }
           >
             {l}
           </span>
@@ -494,15 +524,22 @@ function PointReader({
 }: {
   name: string
   labels: string[]
-  series: ChartSeries[]
+  series: BarChartSeries[]
   xAt: (i: number) => number
   height: number
   readout: ReturnType<typeof useReadout>
   format: (v: number) => string
 }) {
   const n = labels.length
-  const valueText = (i: number) =>
-    `${labels[i] ?? ""}: ${series.map((s) => `${s.name} ${s.data[i] === undefined ? "no value" : format(s.data[i]!)}`).join(", ")}`
+  const valueText = (i: number) => {
+    const read = series.flatMap((s) => {
+      const v = s.data[i]
+      return v === null
+        ? []
+        : [`${s.name} ${v === undefined ? "no value" : format(v)}`]
+    })
+    return `${labels[i] ?? ""}: ${read.join(", ") || "no value"}`
+  }
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect()
     const fx = r.width > 0 ? ((e.clientX - r.left) / r.width) * W : 0
@@ -560,7 +597,7 @@ function ChartTooltip({
   mark,
 }: {
   label: string
-  series: ChartSeries[]
+  series: BarChartSeries[]
   index: number
   fx: number
   top: number
@@ -581,18 +618,20 @@ function ChartTooltip({
     >
       <p className="mb-1 font-semibold">{label}</p>
       <ul className="flex flex-col gap-0.5">
-        {series.map((s, si) => (
-          <li
-            key={s.name}
-            className="flex items-center gap-2 whitespace-nowrap"
-          >
-            {mark(si)}
-            <span className="text-fg-muted">{s.name}</span>
-            <span className="ml-auto pl-3 font-medium tabular-nums">
-              {s.data[index] === undefined ? "–" : format(s.data[index]!)}
-            </span>
-          </li>
-        ))}
+        {series.map((s, si) =>
+          s.data[index] === null ? null : (
+            <li
+              key={s.name}
+              className="flex items-center gap-2 whitespace-nowrap"
+            >
+              {mark(si)}
+              <span className="text-fg-muted">{s.name}</span>
+              <span className="ml-auto pl-3 font-medium tabular-nums">
+                {s.data[index] === undefined ? "–" : format(s.data[index]!)}
+              </span>
+            </li>
+          )
+        )}
       </ul>
     </div>
   )
@@ -768,7 +807,7 @@ export function AreaChart({
 }
 
 /**
- * Grouped bar chart (hand-written SVG): round axis ticks, solid/hatched fills per series, a visible legend for several
+ * Bar chart (hand-written SVG), the series side by side or, with `layout="single"`, one bar per label: round axis ticks, solid/hatched fills per series, a visible legend for several
  * series, hover + keyboard read-out, labels truncated to their band, and a data table alternative.
  */
 export function BarChart({
@@ -781,17 +820,29 @@ export function BarChart({
   dataTable,
   formatValue = defaultFormat,
   interactive = true,
-}: ChartProps) {
+  layout = "grouped",
+  maxLabels = 12,
+}: BarChartProps) {
   const gid = useId()
   const readout = useReadout(labels.length)
-  const { min, max, ticks } = niceScale(series.flatMap((s) => s.data))
+  const { min, max, ticks } = niceScale(
+    series.flatMap((s) => s.data.filter((v) => v !== null))
+  )
   const span = max - min || 1
   const ih = height - PAD.t - PAD.b
   const iw = W - PAD.l - PAD.r
   const n = Math.max(1, labels.length)
   const band = iw / n
   const gap = band * 0.24
-  const bw = (band - gap) / Math.max(1, series.length)
+  const single = layout === "single"
+  const most =
+    typeof maxLabels === "number"
+      ? { narrow: maxLabels, wide: maxLabels }
+      : maxLabels
+  const stepFor = (count: number) =>
+    Math.max(1, Math.ceil(labels.length / Math.max(1, count)))
+  const every = stepFor(most.wide)
+  const bw = (band - gap) / (single ? 1 : Math.max(1, series.length))
   const y = (v: number) => PAD.t + ih - ((v - min) / span) * ih
   const y0 = y(0)
   const cx = (i: number) => PAD.l + i * band + band / 2
@@ -863,11 +914,12 @@ export function BarChart({
           <Grid ys={ticks.map(y)} zeroY={y0} />
           {series.map((s, si) =>
             s.data.map((v, i) => {
+              if (v === null) return null
               const yy = y(v)
               return (
                 <rect
                   key={`${s.name}-${i}`}
-                  x={PAD.l + i * band + gap / 2 + si * bw}
+                  x={PAD.l + i * band + gap / 2 + (single ? 0 : si * bw)}
                   y={Math.min(yy, y0)}
                   width={Math.max(1, bw - 2)}
                   height={Math.abs(y0 - yy)}
@@ -887,7 +939,8 @@ export function BarChart({
           yOf={y}
           labels={labels}
           xAt={cx}
-          every={Math.max(1, Math.ceil(labels.length / 12))}
+          every={every}
+          everyNarrow={every * Math.ceil(stepFor(most.narrow) / every)}
           slot={band}
         />
         {active !== null ? (

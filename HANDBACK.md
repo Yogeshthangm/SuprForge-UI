@@ -1,6 +1,6 @@
 # Hand-back
 
-The skin goes back into SuprForge as one file. Fill this in when it is ready, with date and time, such as 28 Dec 2026, 1:20 PM IST.
+The skin goes back into SuprForge as one file. Written 28 Dec 2026, 2:05 PM IST. Fill this in when it is ready, with date and time, such as 28 Dec 2026, 1:20 PM IST.
 
 - Skin name and file (`theme-engine/definitions/….ts`):
 - Finished on:
@@ -26,6 +26,4 @@ What was looked for in the kit and in open source, and what was written by hand:
 
 ---
 
-For SuprForge: copy the definition file into `packages/solonomous-supr-ui/theme-engine/definitions/` of the mono repo, run
-`pnpm build:themes` in the kit, import the compiled CSS below `webally-glass.css` in the app, add the skin to the app's
-skin switch, run the kit's checks, and open a pull request.
+Push your work to `main` and tell us. We take the skin and the page changes from there into SuprForge.
