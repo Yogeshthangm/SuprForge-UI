@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "@solonomous/solonomous-supr-ui/styles/base.css";
+/* The default skin of SuprForge first, then every other skin: each reaches only its own html[data-brand]. */
+@import "@solonomous/solonomous-supr-ui/styles/themes/compiled/webally-glass.css";
+@import "@solonomous/solonomous-supr-ui/styles/themes/compiled/my-skin.css";
+
+@source "../../node_modules/@solonomous/solonomous-supr-ui/src";
+@source "../";
+
+/* No looks here: colours, corners, shadows and fonts belong to the skin (AGENTS.md). */
+
+/* As in SuprForge: on a phone or tablet the glass skins' menu lies over the page on a solid ground. */
+html[data-brand="webally-ai"][data-theme],
+html[data-brand="glass-green"][data-theme] {
+  --wa-drawer-bg: var(--sf-bg);
+  --wa-drawer-fg: var(--sf-fg);
+  --wa-drawer-fg-muted: var(--sf-fg-muted);
+  --wa-drawer-ring: var(--sf-ring);
+}

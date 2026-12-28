@@ -1,0 +1,13 @@
+/*
+ * PrintSheet: when a page holds a print sheet, only the sheet is printed. Everything that is
+ * neither the sheet, inside it, nor one of its ancestors (the shell, the menus, the toolbar) is taken out of the
+ * printed page. A page with no sheet prints as before. No colour is set here: the theme keeps its own.
+ */
+@media print {
+  body:has([data-print-sheet])
+    *:not(:has([data-print-sheet])):not([data-print-sheet]):not(
+      [data-print-sheet] *
+    ) {
+    display: none;
+  }
+}

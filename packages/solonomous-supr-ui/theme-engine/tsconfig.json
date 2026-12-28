@@ -1,0 +1,16 @@
+{
+  // The theme engine is build-time Node code (run by `node theme-engine/build.ts`, Node 26 native TypeScript), so it
+  // has its own program: Node types, no DOM, and the checks Node's type stripping needs. The package's
+  // `typecheck` script runs it after the library program (../tsconfig.json).
+  "extends": "../../typescript/base.json",
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "incremental": false
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["reports", "fixtures"]
+}

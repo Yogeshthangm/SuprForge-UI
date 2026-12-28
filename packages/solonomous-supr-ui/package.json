@@ -1,0 +1,67 @@
+{
+  "name": "@solonomous/solonomous-supr-ui",
+  "version": "3.5.0",
+  "private": true,
+  "description": "The shared SuprForge components on Base UI and Tailwind CSS v4, and the engine that builds their skins.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./components/data-table/core": "./src/components/data-table/core.tsx",
+    "./components/data-table/sorting": "./src/components/data-table/sorting.tsx",
+    "./components/data-table/filtering": "./src/components/data-table/filtering.tsx",
+    "./components/data-table/pagination": "./src/components/data-table/pagination.tsx",
+    "./components/data-table/selection": "./src/components/data-table/selection.tsx",
+    "./components/data-table/virtual": "./src/components/data-table/virtual.tsx",
+    "./components/data-table/full": "./src/components/data-table/full.tsx",
+    "./components/data-table/types": "./src/components/data-table/types.ts",
+    "./components/chat-transcript": "./src/components/chat-transcript.tsx",
+    "./components/sparkline": "./src/components/sparkline.tsx",
+    "./components/*": "./src/components/*.tsx",
+    "./compositions": "./src/compositions/index.ts",
+    "./compositions/*": "./src/compositions/*.tsx",
+    "./styles/*": "./src/styles/*"
+  },
+  "scripts": {
+    "build:themes": "node ./theme-engine/build.ts --no-equivalence",
+    "check:themes": "node ./theme-engine/build.ts --strict --check --no-equivalence && vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@dnd-kit/core": "6.3.1",
+    "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-table": "^9.3.1",
+    "@tiptap/extension-image": "3.34.0",
+    "@tiptap/extensions": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/react": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
+    "clsx": "2.1.1",
+    "lucide-react": "^1.77.0",
+    "uqr": "0.1.3"
+  },
+  "peerDependencies": {
+    "@tanstack/react-virtual": "3.14.26",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tanstack/react-virtual": "3.14.26",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "zod": "4.6.7",
+    "vitest": "^5.1.1"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-virtual": {
+      "optional": true
+    }
+  }
+}
