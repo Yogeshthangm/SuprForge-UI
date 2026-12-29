@@ -37,4 +37,6 @@ pnpm build
 
 Both must pass. Then fill in [HANDBACK.md](HANDBACK.md).
 
+After `pnpm build`, `pnpm start` shows the built app at http://localhost:3000.
+
 Licences of the open source used: [THIRD-PARTY.md](THIRD-PARTY.md). The rest is Solonomous's own and private.
